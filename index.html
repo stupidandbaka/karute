@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical AI OS | Next-Gen Medical Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/framer-motion/10.16.4/framer-motion.umd.min.js"></script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --accent: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.4);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #f8fafc, #eff6ff);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Outfit', sans-serif;
+        }
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+        .sidebar-item {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-item:hover {
+            background: rgba(79, 70, 229, 0.05);
+            transform: translateX(4px);
+        }
+        .sidebar-item.active {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            color: var(--accent);
+        }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #e2e8f0, #cbd5e1, #e2e8f0);
+            z-index: 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-900 selection:bg-indigo-100">
+    <div id="app" class="flex h-screen overflow-hidden">
+        <!-- Navigation Sidebar -->
+        <aside class="w-72 bg-white/50 backdrop-blur-md border-r border-slate-200 flex flex-col z-20">
+            <div class="p-8">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-indigo-500 blur-lg opacity-40 animate-pulse"></div>
+                        <div class="relative bg-gradient-to-br from-indigo-600 to-violet-600 p-2.5 rounded-xl text-white shadow-lg">
+                            <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-slate-800 leading-none">Clinical AI</h1>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-500 mt-1">Intelligence OS</p>
+                    </div>
+                </div>
+
+                <nav class="space-y-1">
+                    <a href="#" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> ダッシュボード
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 hover:text-indigo-600">
+                        <i data-lucide="users" class="w-4 h-4"></i> 患者リスト
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 hover:text-indigo-600">
+                        <i data-lucide="folder-kanban" class="w-4 h-4"></i> 症例研究
+                    </a>
+                    <a href="#" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 hover:text-indigo-600">
+                        <i data-lucide="settings" class="w-4 h-4"></i> 設定
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6">
+                <div class="glass-card rounded-2xl p-4 bg-indigo-50/50 border-indigo-100">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="bg-indigo-600 p-1.5 rounded-lg text-white">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-indigo-900">AI Status</span>
+                    </div>
+                    <p class="text-[11px] text-indigo-700 leading-relaxed">Gemini 1.5 Flash 稼働中。ドキュメントの高度な解析が可能です。</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto custom-scrollbar relative">
+            <!-- Top Bar -->
+            <header class="sticky top-0 z-10 px-8 py-5 bg-white/40 backdrop-blur-md border-b border-white/20 flex justify-between items-center">
+                <div class="flex items-center gap-4 flex-1 max-w-2xl">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                        <input 
+                            type="text" 
+                            id="patient-id-input"
+                            placeholder="患者ID または 保険証番号を入力..." 
+                            class="w-full pl-11 pr-4 py-2.5 bg-white/80 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 outline-none transition-all text-sm shadow-sm"
+                        >
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 ml-6">
+                    <div class="flex items-center gap-2 px-4 py-2 bg-slate-100/80 rounded-2xl border border-slate-200">
+                        <i data-lucide="key" class="text-slate-400 w-3.5 h-3.5"></i>
+                        <input 
+                            type="password" 
+                            id="api-key-input"
+                            placeholder="API Key..." 
+                            class="bg-transparent border-none focus:ring-0 text-[11px] w-32 outline-none"
+                        >
+                        <i id="key-status" data-lucide="check-circle" class="hidden text-green-500 w-3.5 h-3.5"></i>
+                    </div>
+                    <button class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-300 transition-colors">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                    </button>
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs shadow-md">
+                        DR
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8 space-y-8">
+                <!-- Dashboard Grid -->
+                <div class="grid grid-cols-12 gap-8">
+                    <!-- Timeline Section -->
+                    <div class="col-span-8 space-y-6">
+                        <div id="timeline-initial-message" class="group relative">
+                            <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-3xl blur opacity-10 group-hover:opacity-20 transition duration-1000"></div>
+                            <div class="relative glass-card rounded-3xl p-20 text-center space-y-6">
+                                <div class="w-24 h-24 bg-gradient-to-br from-slate-50 to-indigo-50 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                                    <i data-lucide="activity" class="text-indigo-300 w-10 h-10"></i>
+                                </div>
+                                <div class="space-y-2">
+                                    <h3 class="text-xl font-bold text-slate-800">インテリジェンス・ダッシュボード</h3>
+                                    <p class="text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
+                                        患者IDを入力するか、右側のパネルからドキュメントをアップロードして分析を開始してください。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="timeline-container" class="hidden space-y-6">
+                            <div class="flex justify-between items-end">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-widest text-indigo-500 font-bold mb-1">Medical Record</p>
+                                    <h2 class="text-3xl font-bold text-slate-900 tracking-tight">Clinical Timeline</h2>
+                                </div>
+                                <button onclick="downloadExcel()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-sm font-semibold rounded-xl text-slate-700 hover:bg-slate-50 hover:shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 shadow-sm">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-green-600"></i>
+                                    レポート出力 (Excel)
+                                </button>
+                            </div>
+
+                            <div id="timeline" class="relative pl-10 timeline-line min-h-[400px]">
+                                <!-- Events will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Section -->
+                    <div class="col-span-4 space-y-8">
+                        <!-- Upload Card -->
+                        <div class="relative group">
+                            <div class="absolute -inset-1 bg-gradient-to-r from-indigo-600 to-violet-600 rounded-[2rem] blur opacity-20 group-hover:opacity-30 transition duration-500"></div>
+                            <div class="relative glass-card rounded-[2rem] p-8 space-y-6 overflow-hidden">
+                                <div class="relative z-10">
+                                    <div class="flex items-center gap-3 mb-6">
+                                        <div class="bg-indigo-600/10 p-2.5 rounded-xl text-indigo-600">
+                                            <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+                                        </div>
+                                        <h3 class="font-bold text-slate-800">資料インポート</h3>
+                                    </div>
+
+                                    <div 
+                                        id="drop-zone"
+                                        onclick="document.getElementById('file-upload').click()" 
+                                        class="relative border-2 border-dashed border-indigo-200 rounded-3xl p-10 text-center bg-indigo-50/30 hover:bg-white hover:border-indigo-400 hover:shadow-2xl hover:shadow-indigo-100 transition-all cursor-pointer group/upload"
+                                    >
+                                        <div class="w-20 h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm group-hover/upload:scale-110 transition-transform duration-500">
+                                            <i data-lucide="file-plus" class="text-indigo-500 w-8 h-8"></i>
+                                        </div>
+                                        <h4 class="text-sm font-bold text-slate-800">カルテ・診断書の取込</h4>
+                                        <p class="text-[11px] text-slate-500 mt-2 px-4 leading-relaxed">PDF or 画像情報をAIが自動解析し、タイムラインに統合します</p>
+                                        
+                                        <div class="mt-6 flex items-center justify-center gap-2 text-[10px] font-bold text-indigo-600 bg-indigo-50 py-2 px-3 rounded-full mx-auto w-fit">
+                                            <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-ping"></div>
+                                            OCR & LLM 分析
+                                        </div>
+
+                                        <input type="file" id="file-upload" class="hidden" accept=".pdf,image/*" onchange="handleFileUpload(this.files[0])">
+                                    </div>
+                                </div>
+                                <!-- Decorative background SVG -->
+                                <svg class="absolute bottom-0 right-0 opacity-5 w-48 h-48 -mr-10 -mb-10 text-indigo-900" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.5 14H11V8h1.5v5.5h4V16z"/></svg>
+                            </div>
+                        </div>
+
+                        <!-- Alerts Card -->
+                        <div class="glass-card rounded-[2rem] p-8">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="bg-amber-100 p-2.5 rounded-xl text-amber-600">
+                                        <i data-lucide="zap" class="w-5 h-5"></i>
+                                    </div>
+                                    <h3 class="font-bold text-slate-800">AI Alerts</h3>
+                                </div>
+                                <span class="bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-md">NEW</span>
+                            </div>
+                            <div id="alerts-container" class="space-y-4">
+                                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex gap-3">
+                                    <div class="w-1.5 h-full bg-amber-400 rounded-full shrink-0"></div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">ドキュメントを解析すると、ここに重要な医学的アラートが表示されます。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Success Modal (Simplified) -->
+    <div id="success-toast" class="fixed bottom-8 right-8 z-50 transform translate-y-20 opacity-0 transition-all duration-500">
+        <div class="glass-card bg-slate-900 border-slate-800 rounded-2xl px-6 py-4 flex items-center gap-3 text-white shadow-2xl">
+            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                <i data-lucide="check" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold">処理完了</p>
+                <p class="text-[10px] text-slate-400">ドキュメントの解析が正常に終了しました</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        const apiKeyInput = document.getElementById('api-key-input');
+        const patientIdInput = document.getElementById('patient-id-input');
+        const timelineInitialMessage = document.getElementById('timeline-initial-message');
+        const timelineContainer = document.getElementById('timeline-container');
+        const timeline = document.getElementById('timeline');
+        const keyStatus = document.getElementById('key-status');
+        const successToast = document.getElementById('success-toast');
+
+        function showToast() {
+            successToast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                successToast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Handle API Key Submission
+        apiKeyInput.addEventListener('blur', async () => {
+            const key = apiKeyInput.value;
+            if (!key) return;
+            try {
+                await axios.post('/api/v1/settings/api-key', { api_key: key });
+                keyStatus.classList.remove('hidden');
+                setTimeout(() => keyStatus.classList.add('hidden'), 3000);
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        // Handle Patient Search
+        patientIdInput.addEventListener('keydown', async (e) => {
+            if (e.key === 'Enter') {
+                const pid = patientIdInput.value;
+                if (!pid) return;
+                try {
+                    const res = await axios.get(`/api/v1/patients/${pid}/timeline`);
+                    renderTimeline(res.data);
+                    timelineInitialMessage.classList.add('hidden');
+                    timelineContainer.classList.remove('hidden');
+                } catch (err) {
+                    console.error('Error fetching timeline:', err);
+                    timelineInitialMessage.classList.remove('hidden');
+                    timelineContainer.classList.add('hidden');
+                    timeline.innerHTML = '';
+                }
+            }
+        });
+
+        function renderTimeline(events) {
+            if (!events || events.length === 0) {
+                timeline.innerHTML = `
+                    <div class="glass-card rounded-3xl p-20 text-center space-y-4 animate-fade-in">
+                        <p class="text-slate-500 text-sm font-medium">分析済みデータが見つかりませんでした。</p>
+                    </div>`;
+                return;
+            }
+
+            timeline.innerHTML = events.map((event, index) => {
+                const date = new Date(event.occurred_at);
+                const val = event.value;
+                let valHtml = '';
+                
+                if (typeof val === 'object') {
+                    if (val.systolic) valHtml = `<span class="text-2xl font-bold tracking-tight text-slate-800">${val.systolic}/${val.diastolic}</span> <span class="text-xs font-bold text-slate-400">mmHg</span>`;
+                    else if (val.temperature) valHtml = `<span class="text-2xl font-bold tracking-tight text-slate-800">${val.temperature}</span> <span class="text-xs font-bold text-slate-400">°C</span>`;
+                    else valHtml = `<pre class="text-xs bg-slate-50 p-3 rounded-xl border border-slate-100 mt-2">${JSON.stringify(val, null, 2)}</pre>`;
+                } else {
+                    valHtml = `<span class="text-lg font-medium text-slate-700">${val}</span>`;
+                }
+
+                return `
+                <div class="relative pl-12 pb-12 animate-fade-in" style="animation-delay: ${index * 0.1}s">
+                    <div class="absolute left-[-11px] top-0 w-6 h-6 rounded-full bg-white border-4 border-indigo-500 shadow-sm z-10 transition-transform hover:scale-125"></div>
+                    <div class="flex flex-col gap-1 mb-2">
+                        <time class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">${date.toLocaleDateString()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}</time>
+                    </div>
+                    <div class="glass-card rounded-[2rem] p-8 hover:shadow-2xl hover:shadow-indigo-100 hover:-translate-y-1 transition-all duration-300 group">
+                        <div class="flex justify-between items-start mb-6">
+                            <span class="px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">
+                                ${event.event_type}
+                            </span>
+                            <div class="p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i data-lucide="more-horizontal" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                ${valHtml}
+                            </div>
+                            ${event.source_text ? `
+                            <div class="pt-4 border-t border-slate-100">
+                                <p class="text-[11px] text-slate-400 font-medium mb-1 flex items-center gap-1.5">
+                                    <i data-lucide="quote" class="w-3 h-3 text-indigo-300"></i> Extraction Source
+                                </p>
+                                <p class="text-xs text-slate-600 leading-relaxed italic">"${event.source_text}"</p>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function downloadExcel() {
+            const pid = patientIdInput.value;
+            if (!pid) return;
+            try {
+                window.location.href = `/api/v1/patients/${encodeURIComponent(pid)}/export`;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        const dropZone = document.getElementById('drop-zone');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('scale-105', 'border-indigo-500', 'bg-indigo-50');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('scale-105', 'border-indigo-500', 'bg-indigo-50');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const file = dt.files[0];
+            handleFileUpload(file);
+        }, false);
+
+        async function handleFileUpload(file) {
+            if (!file) return;
+            const pid = patientIdInput.value;
+
+            const originalContent = dropZone.innerHTML;
+            dropZone.innerHTML = `
+                <div class="flex flex-col items-center justify-center space-y-4">
+                    <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                    <p class="text-sm font-bold text-indigo-600">AI分析中...</p>
+                </div>`;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const url = `${window.location.origin}/api/v1/documents/upload?patient_id=${encodeURIComponent(pid)}`;
+                await axios.post(url, formData);
+                
+                showToast();
+                setTimeout(() => location.reload(), 2000); 
+            } catch (err) {
+                alert('解析中にエラーが発生しました');
+                dropZone.innerHTML = originalContent;
+            }
+        }
+    </script>
+</body>
+</html>
